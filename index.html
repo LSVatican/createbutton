@@ -3,79 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Button Creator System</title>
+    <title>Button Generator & Embed System</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <div class="container">
-        <h1>Button Creator</h1>
-        
-        <button id="btnTriggerCreate" class="btn-main">Tambah Tombol Baru</button>
+        <header>
+            <h1>Button Generator System</h1>
+            <p class="brand">Created by Daus Dopo</p>
+            <button id="btnOpenCreate" class="btn-main">➕ Buat Tombol Baru</button>
+        </header>
 
-        <div class="list-section">
-            <h2>Daftar Tombol</h2>
+        <main>
+            <h2>Daftar Tombol Yang Sudah Dibikin</h2>
             <div id="buttonList" class="button-list">
-                <!-- List button akan muncul di sini secara dinamis -->
+                <!-- List button akan dirender otomatis lewat JavaScript -->
             </div>
-        </div>
-        
-        <div class="footer">
-            <p>Created by Daus Dopo</p>
-        </div>
+        </main>
     </div>
 
-    <!-- MODAL FORM (UNTUK CREATE & EDIT) -->
-    <div id="formModal" class="modal">
+    <!-- POP-UP 1: PEMBUATAN / EDITING TOMBOL -->
+    <div id="modalForm" class="modal">
         <div class="modal-content">
-            <h3 id="modalTitle">Buat Tombol Baru</h3>
-            
-            <label>Nama Button (Internal):</label>
-            <input type="text" id="inputName" placeholder="Contoh: Tombol WhatsApp">
-
-            <label>Teks Tampilan Button:</label>
-            <input type="text" id="inputText" placeholder="Contoh: Hubungi Kami">
-
-            <label>Link Aksi (URL):</label>
-            <input type="url" id="inputLink" placeholder="https://example.com">
-
-            <label>Icon Button (Unggah Gambar):</label>
-            <div class="image-upload-wrapper">
-                <input type="file" id="inputIcon" accept="image/*">
-                <div id="iconPreviewContainer" class="preview-container hidden">
-                    <img id="iconPreview" src="" alt="Icon Preview">
-                    <button type="button" id="btnRemoveIcon" class="btn-remove-img">&times;</button>
+            <h3 id="modalFormTitle">Buat Tombol Baru</h3>
+            <form id="btnForm">
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label>Nama Tombol (Untuk List):</label>
+                    <input type="text" id="btnName" placeholder="Contoh: WhatsApp CS" required>
                 </div>
-            </div>
+                
+                <div class="form-group">
+                    <label>Teks Tombol (Muncul di Web):</label>
+                    <input type="text" id="btnText" placeholder="Contoh: Hubungi Kami" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Link Aksi (URL Tujuan):</label>
+                    <input type="url" id="btnLink" placeholder="https://example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Icon Tombol (Upload Gambar):</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="btnIcon" accept="image/*">
+                    </div>
+                    <div id="iconPreviewContainer" class="preview-container" style="display: none;">
+                        <img id="iconPreview" src="" alt="Preview Icon">
+                        <button type="button" id="btnRemoveIcon" class="btn-close-img">✕ Hapus Gambar</button>
+                    </div>
+                </div>
 
-            <div class="modal-actions">
-                <button id="btnSave" class="btn-save">Simpan</button>
-                <button id="btnCloseForm" class="btn-cancel">Batal</button>
-            </div>
+                <div class="modal-actions">
+                    <button type="button" id="btnCloseForm" class="btn-secondary">Batal</button>
+                    <button type="submit" id="btnSubmitForm" class="btn-primary">Simpan & Publikasikan</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- MODAL EMBED CODE (INSTALL) -->
-    <div id="embedModal" class="modal">
-        <div class="modal-content">
-            <h3>Salin Embed Code</h3>
-            <p>Salin kode HTML di bawah ini dan tempelkan pada website Anda:</p>
-            <textarea id="embedCodeArea" readonly rows="6"></textarea>
-            <div class="modal-actions">
-                <button id="btnCopyEmbed" class="btn-save">Salin Kode</button>
-                <button id="btnCloseEmbed" class="btn-cancel">Tutup</button>
+    <!-- POP-UP 2: EMBED CODE & CARA PASANG -->
+    <div id="modalEmbed" class="modal">
+        <div class="modal-content large">
+            <h3>Kode Semat (Embed Code) HTML</h3>
+            <p>Salin kode HTML di bawah ini dan tempelkan ke dalam kode situs web Anda.</p>
+            
+            <textarea id="embedCodeArea" readonly></textarea>
+            
+            <button id="btnCopyEmbed" class="btn-primary" style="width: 100%; margin: 10px 0;">📋 Salin Embed Code</button>
+            
+            <div class="tutorial-section">
+                <h4>Cara Memasangkan Embed Code di Website Lain:</h4>
+                <ol>
+                    <li>Klik tombol <strong>"Salin Embed Code"</strong> di atas.</li>
+                    <li>Buka editor website tujuan Anda (Blogger, WordPress HTML, atau file HTML mentah).</li>
+                    <li>Cari posisi di mana Anda ingin tombol muncul (misal di dalam tag <code>&lt;body&gt;</code> atau di dalam artikel).</li>
+                    <li>Tempelkan (Paste / Ctrl+V) kode tersebut di sana.</li>
+                    <li>Simpan perubahan dan jalankan website Anda. Tombol akan langsung aktif dan bisa diklik.</li>
+                </ol>
             </div>
-        </div>
-    </div>
 
-    <!-- MODAL KONFIRMASI HAPUS -->
-    <div id="deleteModal" class="modal">
-        <div class="modal-content delete-box">
-            <h3>Konfirmasi Hapus</h3>
-            <p>Apakah Anda yakin ingin menghapus tombol ini?</p>
             <div class="modal-actions">
-                <button id="btnConfirmDelete" class="btn-danger">Hapus</button>
-                <button id="btnCancelDelete" class="btn-cancel">Batal</button>
+                <button id="btnCloseEmbed" class="btn-secondary">Tutup</button>
             </div>
         </div>
     </div>
