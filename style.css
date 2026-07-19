@@ -1,12 +1,11 @@
 :root {
-    --bg-main: #0b0c10;
-    --bg-card: #1f2833;
-    --text-primary: #c5c6c7;
-    --text-glow: #66fcf1;
-    --accent: #45a29e;
-    --danger: #ff4d4d;
-    --success: #2ec4b6;
-    --border-radius: 8px;
+    --bg-main: #121214;
+    --bg-card: #1a1a1e;
+    --accent: #ff007f;
+    --accent-glow: rgba(255, 0, 127, 0.3);
+    --text-main: #ffffff;
+    --text-muted: #a0a0a5;
+    --border-color: #2f2f37;
 }
 
 * {
@@ -18,51 +17,55 @@
 
 body {
     background-color: var(--bg-main);
-    color: var(--text-primary);
+    color: var(--text-main);
     padding: 20px;
 }
 
 .container {
-    max-width: 900px;
+    max-width: 800px;
     margin: 0 auto;
 }
 
 header {
     text-align: center;
     margin-bottom: 40px;
-    border-bottom: 2px solid var(--accent);
+    border-bottom: 2px solid var(--border-color);
     padding-bottom: 20px;
 }
 
 header h1 {
-    color: #fff;
-    text-shadow: 0 0 10px var(--text-glow);
+    font-size: 2.5rem;
+    color: var(--text-main);
 }
 
 .watermark {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: var(--accent);
     letter-spacing: 1px;
-    margin: 5px 0 15px 0;
-}
-
-/* Kancing Utama */
-button {
-    cursor: pointer;
-    border: none;
-    padding: 10px 20px;
-    border-radius: var(--border-radius);
+    margin-top: 5px;
+    margin-bottom: 15px;
     font-weight: bold;
-    transition: all 0.3s ease;
 }
 
-.btn-primary { background: var(--text-glow); color: #000; }
-.btn-primary:hover { box-shadow: 0 0 15px var(--text-glow); }
-.btn-secondary { background: #555; color: #fff; }
-.btn-success { background: var(--success); color: #fff; }
-.btn-danger { background: var(--danger); color: #fff; }
+.btn-main {
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--text-main);
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 5px;
+    box-shadow: 0 0 10px var(--accent-glow);
+    transition: 0.3s ease;
+}
 
-/* List Item */
+.btn-main:hover {
+    background: var(--accent);
+    box-shadow: 0 0 20px var(--accent);
+}
+
+/* List Style */
 .button-list {
     display: flex;
     flex-direction: column;
@@ -72,101 +75,71 @@ button {
 
 .button-item {
     background: var(--bg-card);
-    border: 1px solid #333;
-    padding: 15px;
-    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    padding: 15px 20px;
+    border-radius: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-.item-left {
+.button-info h4 {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.button-info p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.button-actions {
     display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.item-info h4 {
-    color: #fff;
-    margin-bottom: 2px;
-}
-
-.item-info span {
-    font-size: 0.8rem;
-    color: #888;
-}
-
-/* Simulasi tampilan visual tombol hasil render */
-.preview-btn-render {
-    display: inline-flex;
-    align-items: center;
     gap: 8px;
-    padding: 8px 16px;
-    background: #007bff;
-    color: white;
-    text-decoration: none;
+}
+
+.button-actions button {
+    padding: 8px 12px;
+    border: none;
     border-radius: 4px;
-    font-size: 0.9rem;
-    pointer-events: none; /* di dalam dashboard dinonaktifkan linknya */
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
 }
 
-.preview-btn-render img {
-    width: 20px;
-    height: 20px;
-    object-fit: cover;
-    border-radius: 2px;
-}
+.btn-install { background: #00e676; color: #000; }
+.btn-edit { background: #29b6f6; color: #000; }
+.btn-delete { background: #ef5350; color: #fff; }
 
-.item-actions {
-    display: flex;
-    gap: 8px;
-}
-
-/* Modals */
+/* Modal System */
 .modal {
+    display: none; 
     position: fixed;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    background: rgba(0,0,0,0.8);
+    background: rgba(0, 0, 0, 0.8);
     backdrop-filter: blur(4px);
-    display: flex;
     justify-content: center;
     align-items: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
     z-index: 1000;
-}
-
-.modal.show {
-    opacity: 1;
-    pointer-events: auto;
 }
 
 .modal-content {
     background: var(--bg-card);
+    border: 2px solid var(--border-color);
     padding: 25px;
-    border-radius: var(--border-radius);
-    width: 100%;
+    border-radius: 10px;
+    width: 90%;
     max-width: 500px;
-    border: 1px solid var(--text-glow);
-    box-shadow: 0 0 20px rgba(102, 252, 241, 0.2);
-}
-
-.modal-content.large {
-    max-width: 650px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
 }
 
 .modal-content h3 {
     margin-bottom: 20px;
-    color: #fff;
-}
-
-.modal-desc {
-    font-size: 0.85rem;
-    color: #aaa;
-    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
 }
 
 .form-group {
@@ -177,75 +150,60 @@ button {
     display: block;
     margin-bottom: 6px;
     font-size: 0.9rem;
+    color: var(--text-muted);
 }
 
 .form-group input[type="text"],
-.form-group input[type="url"] {
+.form-group input[type="url"],
+.form-group select {
     width: 100%;
     padding: 10px;
-    background: #111;
-    border: 1px solid #444;
+    background: #121214;
+    border: 1px solid var(--border-color);
     color: #fff;
     border-radius: 4px;
-}
-
-.form-group input:focus {
-    border-color: var(--text-glow);
     outline: none;
 }
 
-/* Image Upload & Preview UI */
-.file-input-wrapper {
+.color-pickers {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    gap: 15px;
 }
 
-.icon-preview-container {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 60px;
-    border: 1px solid #555;
-    border-radius: 4px;
-    overflow: visible;
-}
-
-.icon-preview-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.btn-clear-icon {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    background: var(--danger);
-    color: white;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    padding: 0;
+.color-pickers label {
     display: flex;
-    justify-content: center;
     align-items: center;
-    font-size: 14px;
+    gap: 5px;
 }
 
-.hide { display: none !important; }
+/* Preview Box */
+.preview-box {
+    margin: 20px 0;
+    padding: 15px;
+    background: #121214;
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    text-align: center;
+}
 
+#livePreviewContainer {
+    margin-top: 10px;
+    display: inline-block;
+}
+
+/* Embed Text Area */
 textarea {
     width: 100%;
-    height: 180px;
-    background: #000;
-    color: #0f0;
-    font-family: monospace;
+    height: 120px;
+    background: #121214;
+    color: #00ff66;
+    border: 1px solid var(--border-color);
     padding: 10px;
-    border-radius: 4px;
-    border: 1px solid #333;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.85rem;
     resize: none;
-    margin-bottom: 15px;
+    border-radius: 4px;
+    margin-top: 10px;
 }
 
 .modal-actions {
@@ -254,3 +212,14 @@ textarea {
     gap: 10px;
     margin-top: 20px;
 }
+
+.modal-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-secondary { background: #3e3e46; color: #fff; }
