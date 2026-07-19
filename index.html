@@ -3,90 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Button Generator & Embed System</title>
+    <title>Button Generator System</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <div class="container">
         <header>
-            <h1>Button Generator System</h1>
-            <p class="brand">Created by Daus Dopo</p>
-            <button id="btnOpenCreate" class="btn-main">➕ Buat Tombol Baru</button>
+            <h1>Button Generator Manager</h1>
+            <p class="watermark">Created by Daus Dopo</p>
+            <button id="btnOpenCreate" class="btn-primary">⚡ Buat Tombol Baru</button>
         </header>
 
         <main>
-            <h2>Daftar Tombol Yang Sudah Dibikin</h2>
-            <div id="buttonList" class="button-list">
-                <!-- List button akan dirender otomatis lewat JavaScript -->
-            </div>
+            <section class="list-section">
+                <h2>Daftar Tombol Terpublikasi</h2>
+                <div id="buttonContainer" class="button-list">
+                    <!-- Daftar tombol akan dimuat di sini secara dinamis -->
+                </div>
+            </section>
         </main>
     </div>
 
-    <!-- POP-UP 1: PEMBUATAN / EDITING TOMBOL -->
-    <div id="modalForm" class="modal">
+    <!-- MODAL: FORM (UNTUK PEMBUATAN & EDITING) -->
+    <div id="formModal" class="modal">
         <div class="modal-content">
-            <h3 id="modalFormTitle">Buat Tombol Baru</h3>
-            <form id="btnForm">
-                <input type="hidden" id="editId">
+            <h3 id="modalTitle">Buat Tombol Baru</h3>
+            <form id="buttonForm">
+                <input type="hidden" id="editIndex" value="">
                 
                 <div class="form-group">
-                    <label>Nama Tombol (Untuk List):</label>
-                    <input type="text" id="btnName" placeholder="Contoh: WhatsApp CS" required>
+                    <label for="btnName">Nama Tombol (Internal ID):</label>
+                    <input type="text" id="btnName" required placeholder="Contoh: Tombol Download Utama">
                 </div>
-                
+
                 <div class="form-group">
-                    <label>Teks Tombol (Muncul di Web):</label>
-                    <input type="text" id="btnText" placeholder="Contoh: Hubungi Kami" required>
+                    <label for="btnText">Teks Tampilan Tombol:</label>
+                    <input type="text" id="btnText" required placeholder="Contoh: Download Now">
                 </div>
-                
+
                 <div class="form-group">
-                    <label>Link Aksi (URL Tujuan):</label>
-                    <input type="url" id="btnLink" placeholder="https://example.com" required>
+                    <label for="btnLink">Aksi Link (URL tujuan):</label>
+                    <input type="url" id="btnLink" required placeholder="Contoh: https://example.com">
                 </div>
-                
+
                 <div class="form-group">
-                    <label>Icon Tombol (Upload Gambar):</label>
+                    <label>Icon Tombol (Unggah Gambar):</label>
                     <div class="file-input-wrapper">
                         <input type="file" id="btnIcon" accept="image/*">
-                    </div>
-                    <div id="iconPreviewContainer" class="preview-container" style="display: none;">
-                        <img id="iconPreview" src="" alt="Preview Icon">
-                        <button type="button" id="btnRemoveIcon" class="btn-close-img">✕ Hapus Gambar</button>
+                        <div id="iconPreviewContainer" class="icon-preview-container hide">
+                            <img id="iconPreview" src="" alt="Preview">
+                            <button type="button" id="btnClearIcon" class="btn-clear-icon">&times;</button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="modal-actions">
                     <button type="button" id="btnCloseForm" class="btn-secondary">Batal</button>
-                    <button type="submit" id="btnSubmitForm" class="btn-primary">Simpan & Publikasikan</button>
+                    <button type="submit" id="btnSubmitForm" class="btn-success">Publikasikan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- POP-UP 2: EMBED CODE & CARA PASANG -->
-    <div id="modalEmbed" class="modal">
+    <!-- MODAL: EMBED CODE -->
+    <div id="embedModal" class="modal">
         <div class="modal-content large">
-            <h3>Kode Semat (Embed Code) HTML</h3>
-            <p>Salin kode HTML di bawah ini dan tempelkan ke dalam kode situs web Anda.</p>
+            <h3>Salin HTML Embed Code</h3>
+            <p class="modal-desc">Tempelkan kode di bawah ini pada bagian HTML situs web Anda tempat Anda ingin tombol muncul.</p>
             
-            <textarea id="embedCodeArea" readonly></textarea>
+            <textarea id="embedTextArea" readonly></textarea>
             
-            <button id="btnCopyEmbed" class="btn-primary" style="width: 100%; margin: 10px 0;">📋 Salin Embed Code</button>
-            
-            <div class="tutorial-section">
-                <h4>Cara Memasangkan Embed Code di Website Lain:</h4>
-                <ol>
-                    <li>Klik tombol <strong>"Salin Embed Code"</strong> di atas.</li>
-                    <li>Buka editor website tujuan Anda (Blogger, WordPress HTML, atau file HTML mentah).</li>
-                    <li>Cari posisi di mana Anda ingin tombol muncul (misal di dalam tag <code>&lt;body&gt;</code> atau di dalam artikel).</li>
-                    <li>Tempelkan (Paste / Ctrl+V) kode tersebut di sana.</li>
-                    <li>Simpan perubahan dan jalankan website Anda. Tombol akan langsung aktif dan bisa diklik.</li>
-                </ol>
-            </div>
-
             <div class="modal-actions">
-                <button id="btnCloseEmbed" class="btn-secondary">Tutup</button>
+                <button type="button" id="btnCloseEmbed" class="btn-secondary">Tutup</button>
+                <button type="button" id="btnCopyEmbed" class="btn-primary">Salin Kode</button>
             </div>
         </div>
     </div>

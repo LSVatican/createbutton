@@ -1,187 +1,209 @@
-// State data utama aplikasi
-let buttonsData = JSON.parse(localStorage.getItem('daus_custom_buttons')) || [];
+// Database State (Local Storage)
+let buttonsData = JSON.parse(localStorage.getItem('daus_generator_buttons')) || [];
 let currentIconBase64 = "";
 
-// Element DOM selector
-const modalForm = document.getElementById('modalForm');
-const modalEmbed = document.getElementById('modalEmbed');
-const btnForm = document.getElementById('btnForm');
-const buttonList = document.getElementById('buttonList');
+// DOM Elements
+const buttonContainer = document.getElementById('buttonContainer');
+const formModal = document.getElementById('formModal');
+const embedModal = document.getElementById('embedModal');
+const buttonForm = document.getElementById('buttonForm');
+const modalTitle = document.getElementById('modalTitle');
+const editIndexField = document.getElementById('editIndex');
 
-// Sesuai intruksi perbaikan: Pop-up tidak boleh menutup ketika layar kosong diklik.
-// Penutupan hanya diizinkan via tombol Batal/Tutup resmi.
+// Form Input Elements
+const btnNameInput = document.getElementById('btnName');
+const btnTextInput = document.getElementById('btnText');
+const btnLinkInput = document.getElementById('btnLink');
+const btnIconInput = document.getElementById('btnIcon');
+const iconPreviewContainer = document.getElementById('iconPreviewContainer');
+const iconPreview = document.getElementById('iconPreview');
+const btnClearIcon = document.getElementById('btnClearIcon');
 
-// Buka Modal Form Pembuatan
+// Textarea & Action Embed
+const embedTextArea = document.getElementById('embedTextArea');
+const btnCopyEmbed = document.getElementById('btnCopyEmbed');
+
+// Init
+document.addEventListener('DOMContentLoaded', renderButtonList);
+
+// Open Modal For Create
 document.getElementById('btnOpenCreate').addEventListener('click', () => {
-    document.getElementById('modalFormTitle').innerText = "Buat Tombol Baru";
-    btnForm.reset();
-    document.getElementById('editId').value = "";
-    currentIconBase64 = "";
-    document.getElementById('iconPreviewContainer').style.display = 'none';
-    modalForm.style.display = 'flex';
+    resetForm();
+    modalTitle.innerText = "Buat Tombol Baru";
+    openModal(formModal);
 });
 
-// Tutup Modal Form
-document.getElementById('btnCloseForm').addEventListener('click', () => {
-    modalForm.style.display = 'none';
+// Close Modals
+document.getElementById('btnCloseForm').addEventListener('click', () => closeModal(formModal));
+document.getElementById('btnCloseEmbed').addEventListener('click', () => closeModal(embedModal));
+
+// Pastikan Pop up TIDAK BISA ditutup dengan mengklik area kosong/background hitam luar
+[formModal, embedModal].forEach(modal => {
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            // Dibiarkan kosong agar tidak menutup secara tidak sengaja sesuai aturan ledger
+            e.stopPropagation();
+        }
+    });
 });
 
-// Tutup Modal Embed
-document.getElementById('btnCloseEmbed').addEventListener('click', () => {
-    modalEmbed.style.display = 'none';
-});
-
-// Sistem Upload & Baca File Gambar Ke Base64
-document.getElementById('btnIcon').addEventListener('change', function(e) {
+// Handle Mengunggah Icon Gambar & Mengubah ke Base64 (Disimpan Lokal)
+btnIconInput.addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {
         const reader = new FileReader();
         reader.onload = function(event) {
             currentIconBase64 = event.target.result;
-            document.getElementById('iconPreview').src = currentIconBase64;
-            document.getElementById('iconPreviewContainer').style.display = 'flex';
+            iconPreview.src = currentIconBase64;
+            iconPreviewContainer.classList.remove('hide');
         };
         reader.readAsDataURL(file);
     }
 });
 
-// Sistem Close / Hapus Gambar Icon saat pembuatan/edit
-document.getElementById('btnRemoveIcon').addEventListener('click', () => {
+// Sistem close/hapus gambar yang sedang di-upload
+btnClearIcon.addEventListener('click', () => {
     currentIconBase64 = "";
-    document.getElementById('btnIcon').value = "";
-    document.getElementById('iconPreviewContainer').style.display = 'none';
+    btnIconInput.value = "";
+    iconPreview.src = "";
+    iconPreviewContainer.classList.add('hide');
 });
 
-// Proses Form Kirim (Create & Update)
-btnForm.addEventListener('submit', function(e) {
+// Simpan Data / Publikasikan (Create & Update)
+buttonForm.addEventListener('submit', function(e) {
     e.preventDefault();
-    
-    const id = document.getElementById('editId').value;
-    const name = document.getElementById('btnName').value;
-    const text = document.getElementById('btnText').value;
-    const link = document.getElementById('btnLink').value;
-    
-    if (id) {
-        // Mode Edit Data
-        buttonsData = buttonsData.map(b => b.id === id ? { ...b, name, text, link, icon: currentIconBase64 } : b);
+
+    const buttonObj = {
+        name: btnNameInput.value.trim(),
+        text: btnTextInput.value.trim(),
+        link: btnLinkInput.value.trim(),
+        icon: currentIconBase64 // Menyimpan data gambar base64
+    };
+
+    const editIndex = editIndexField.value;
+
+    if (editIndex !== "") {
+        // Edit Mode
+        buttonsData[editIndex] = buttonObj;
     } else {
-        // Mode Buat Data Baru
-        const newButton = {
-            id: 'btn_' + Date.now(),
-            name,
-            text,
-            link,
-            icon: currentIconBase64
-        };
-        buttonsData.push(newButton);
+        // Create Mode
+        buttonsData.push(buttonObj);
     }
-    
-    saveData();
-    renderList();
-    modalForm.style.display = 'none';
+
+    saveToStorage();
+    renderButtonList();
+    closeModal(formModal);
 });
 
-// Simpan data ke localstorage agar tidak lenyap saat di-refresh
-function saveData() {
-    localStorage.setItem('daus_custom_buttons', JSON.stringify(buttonsData));
-}
-
-// Render list data tombol ke tampilan utama
-function renderList() {
-    buttonList.innerHTML = "";
+// Render List Utama ke Dashboard
+function renderButtonList() {
+    buttonContainer.innerHTML = "";
+    
     if (buttonsData.length === 0) {
-        buttonList.innerHTML = `<p style="text-align:center; color:#777;">Belum ada tombol yang dibuat.</p>`;
+        buttonContainer.innerHTML = `<p style="color:#777; text-align:center;">Belum ada tombol terpublikasi.</p>`;
         return;
     }
-    
-    buttonsData.forEach(btn => {
+
+    buttonsData.forEach((btn, index) => {
         const item = document.createElement('div');
         item.className = 'button-item';
-        
-        // Cek fallback jika tidak ada gambar icon
-        const iconSrc = btn.icon || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>';
-        
+
+        // Tampilan icon di kiri jika ada gambar
+        const iconHtml = btn.icon ? `<img src="${btn.icon}" alt="Icon">` : '';
+
         item.innerHTML = `
-            <div class="button-info">
-                <img src="${iconSrc}" alt="Icon">
-                <div class="button-meta">
-                    <h4>${escapeHTML(btn.name)}</h4>
-                    <span>Teks: "${escapeHTML(btn.text)}"</span>
+            <div class="item-left">
+                <div class="item-info">
+                    <h4>${escapeHtml(btn.name)}</h4>
+                    <span>Aksi: ${escapeHtml(btn.link)}</span>
+                </div>
+                <div class="preview-zone">
+                    <a href="#" class="preview-btn-render" style="background:#007bff;">
+                        ${iconHtml} <span>${escapeHtml(btn.text)}</span>
+                    </a>
                 </div>
             </div>
-            <div class="button-controls">
-                <button class="btn-install" onclick="showEmbed('${btn.id}')">Install</button>
-                <button class="btn-edit" onclick="editButton('${btn.id}')">Edit</button>
-                <button class="btn-delete" onclick="deleteButton('${btn.id}')">Hapus</button>
+            <div class="item-actions">
+                <button class="btn-success" onclick="openEmbedModal(${index})">📥 Install</button>
+                <button class="btn-primary" onclick="openEditModal(${index})">📝 Edit</button>
+                <button class="btn-danger" onclick="deleteButton(${index})">🗑️ Hapus</button>
             </div>
         `;
-        buttonList.appendChild(item);
+        buttonContainer.appendChild(item);
     });
 }
 
-// Fungsi memunculkan Pop Up Embed HTML tanpa lag
-function showEmbed(id) {
-    const btn = buttonsData.find(b => b.id === id);
-    if (!btn) return;
+// Open Modal Edit dengan Data Terisi
+window.openEditModal = function(index) {
+    resetForm();
+    const data = buttonsData[index];
     
-    const iconTag = btn.icon ? `<img src="${btn.icon}" style="width:20px; height:20px; object-fit:cover; margin-right:8px; border-radius:3px; vertical-align:middle;" alt="icon">` : '';
+    modalTitle.innerText = "Edit Sistem Tombol";
+    editIndexField.value = index;
+    btnNameInput.value = data.name;
+    btnTextInput.value = data.text;
+    btnLinkInput.value = data.link;
     
-    // HTML Murni yang siap disematkan ke web lain secara asinkron/independen
-    const pureHTML = `<a href="${btn.link}" target="_blank" style="display:inline-flex; align-items:center; background:linear-gradient(45deg, #ff2a74, #8a2be2); color:#ffffff; padding:10px 20px; font-family:sans-serif; font-weight:bold; border-radius:6px; text-decoration:none; box-shadow:0 4px 10px rgba(138,43,226,0.4); transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">${iconTag}<span>${escapeHTML(btn.text)}</span></a>`;
+    if (data.icon) {
+        currentIconBase64 = data.icon;
+        iconPreview.src = data.icon;
+        iconPreviewContainer.classList.remove('hide');
+    }
     
-    // Memakai setTimeout agar UI thread di browser tidak terbebani string besar (Anti-Lag)
-    setTimeout(() => {
-        document.getElementById('embedCodeArea').value = pureHTML;
-        modalEmbed.style.display = 'flex';
-    }, 50);
-}
+    openModal(formModal);
+};
 
-// Salin kode ke clipboard
-document.getElementById('btnCopyEmbed').addEventListener('click', () => {
-    const codeArea = document.getElementById('embedCodeArea');
-    codeArea.select();
-    document.execCommand('copy');
-    alert('Embed code berhasil disalin ke clipboard!');
+// Generasi HTML Embed Asli tanpa lag & Membuka Pop up
+window.openEmbedModal = function(index) {
+    const data = buttonsData[index];
+    
+    // Optimasi performa: Icon diubah ke inline image base64 hanya jika diunggah.
+    const embedIconHtml = data.icon ? `<img src="${data.icon}" alt="Icon" style="width:20px; height:20px; object-fit:cover; margin-right:8px; border-radius:2px; vertical-align:middle;">` : '';
+    
+    // HTML Mentah/Asli siap tempel di website target manapun
+    const rawHtmlCode = `<a href="${data.link}" target="_blank" class="daus-custom-btn" style="display:inline-flex; align-items:center; justify-content:center; padding:10px 20px; background-color:#007bff; color:#ffffff; font-family:sans-serif; font-size:16px; font-weight:bold; text-decoration:none; border-radius:5px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 0.2s;">${embedIconHtml}<span>${data.text}</span></a>`;
+
+    embedTextArea.value = rawHtmlCode;
+    openModal(embedModal);
+};
+
+// Salin Embed Code ke Clipboard
+btnCopyEmbed.addEventListener('click', () => {
+    embedTextArea.select();
+    embedTextArea.setSelectionRange(0, 99999); // Untuk perangkat mobile
+    navigator.clipboard.writeText(embedTextArea.value)
+        .then(() => alert('Embed HTML berhasil disalin!'))
+        .catch(() => alert('Gagal menyalin text.'));
 });
 
-// Edit Button System
-window.editButton = function(id) {
-    const btn = buttonsData.find(b => b.id === id);
-    if (!btn) return;
-    
-    document.getElementById('modalFormTitle').innerText = "Edit Tombol";
-    document.getElementById('editId').value = btn.id;
-    document.getElementById('btnName').value = btn.name;
-    document.getElementById('btnText').value = btn.text;
-    document.getElementById('btnLink').value = btn.link;
-    
-    currentIconBase64 = btn.icon || "";
-    if (currentIconBase64) {
-        document.getElementById('iconPreview').src = currentIconBase64;
-        document.getElementById('iconPreviewContainer').style.display = 'flex';
-    } else {
-        document.getElementById('iconPreviewContainer').style.display = 'none';
-    }
-    
-    modalForm.style.display = 'flex';
-};
-
-// Hapus Button System dengan Konfirmasi
-window.deleteButton = function(id) {
-    const konfirmasi = confirm("Apakah Anda yakin ingin menghapus tombol ini secara permanen?");
+// Hapus Button dengan Sistem Konfirmasi
+window.deleteButton = function(index) {
+    const konfirmasi = confirm(`Apakah Anda yakin ingin menghapus tombol "${buttonsData[index].name}"?`);
     if (konfirmasi) {
-        buttonsData = buttonsData.filter(b => b.id !== id);
-        saveData();
-        renderList();
+        buttonsData.splice(index, 1);
+        saveToStorage();
+        renderButtonList();
     }
 };
 
-// Helper untuk mencegah kerusakan HTML karakter khusus
-function escapeHTML(str) {
-    return str.replace(/[&<>'"]/g, 
-        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-    );
+// Helper Utility Functions
+function openModal(modalTarget) { modalTarget.classList.add('show'); }
+function closeModal(modalTarget) { modalTarget.classList.remove('show'); }
+
+function resetForm() {
+    buttonForm.reset();
+    editIndexField.value = "";
+    currentIconBase64 = "";
+    iconPreview.src = "";
+    iconPreviewContainer.classList.add('hide');
 }
 
-// Inisialisasi awal list data saat web dibuka
-renderList();
+function saveToStorage() {
+    localStorage.setItem('daus_generator_buttons', JSON.stringify(buttonsData));
+}
+
+function escapeHtml(string) {
+    return String(string).replace(/[&<>"'`=\/]/g, function (s) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '/': '&#x2F;', '=': '&#x3D;' }[s];
+    });
+}
