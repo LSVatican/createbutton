@@ -1,0 +1,207 @@
+:root {
+    --bg-color: #0b0b13;
+    --card-bg: #121225;
+    --neon-pink: #ff007f;
+    --neon-purple: #9d00ff;
+    --text-color: #ffffff;
+    --border-glow: 2px solid #ff007f;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 12px;
+    border: var(--border-glow);
+    box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+}
+
+h1, h2, h3 {
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 0 8px var(--neon-purple);
+}
+
+.btn-main, .btn-save, .btn-danger {
+    background: linear-gradient(45deg, var(--neon-pink), var(--neon-purple));
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 100%;
+    box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+    transition: 0.3s;
+}
+
+.btn-main:hover, .btn-save:hover {
+    box-shadow: 0 0 20px rgba(157, 0, 255, 0.8);
+}
+
+.btn-danger {
+    background: #ff2a2a;
+    box-shadow: 0 0 10px rgba(255, 42, 42, 0.5);
+}
+
+.btn-cancel {
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+}
+
+/* LIST BUTTON */
+.list-section {
+    margin-top: 30px;
+}
+
+.button-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1a1a3a;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border: 1px solid var(--neon-purple);
+}
+
+.button-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.button-info img {
+    width: 35px;
+    height: 35px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #000;
+}
+
+.button-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-action {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.btn-install { background: #00ffcc; color: #000; }
+.btn-edit { background: #ffcc00; color: #000; }
+.btn-delete { background: #ff3333; color: #fff; }
+
+/* MODAL STRUKTUR */
+.modal {
+    display: none; 
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 450px;
+    border: var(--border-glow);
+    box-shadow: 0 0 25px var(--neon-pink);
+}
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-size: 14px;
+}
+
+input[type="text"], input[type="url"], textarea {
+    width: 100%;
+    padding: 10px;
+    background: #0b0b13;
+    border: 1px solid var(--neon-purple);
+    color: #fff;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 8px var(--neon-pink);
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* IMAGE UPLOAD PREVIEW */
+.image-upload-wrapper {
+    margin-bottom: 10px;
+}
+
+.preview-container {
+    position: relative;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+.preview-container img {
+    width: 60px;
+    height: 60px;
+    border-radius: 6px;
+    border: 1px solid var(--neon-pink);
+    object-fit: cover;
+}
+
+.btn-remove-img {
+    position: absolute;
+    top: -5px; right: -5px;
+    background: #ff3333;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+}
+
+.hidden { display: none !important; }
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 12px;
+    color: #666;
+    letter-spacing: 1px;
+}
